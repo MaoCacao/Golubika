@@ -133,6 +133,4 @@ The current prototype stores conversation history and basic user profile informa
 
 These files are excluded from version control through `.gitignore`.
 
-When you send a message, Golubika sends that message, recent conversation turns, and your user profile to the OpenAI API to generate a reply.
-
 *May the seeds be with you! Coo-coo! 🕊️*
