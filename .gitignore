@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.env
+.env.*
+memory.json
+profile.json
+*.pyc
