@@ -46,7 +46,6 @@ The project is being developed incrementally, with each milestone introducing ne
 ### Phase 3 — Project Architecture and MCP
 ### Phase 4 — Web Alpha
 ### Phase 5 — Android Beta
-### Phase 6 — Public Release
 
 *The roadmap is subject to change as the project develops.*
 
