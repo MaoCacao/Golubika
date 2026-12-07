@@ -13,7 +13,7 @@ Slowly evolving into a mobile application.
 - Conversation history saved locally in JSON.
 - Persistent user profiles.
 - Basic context-window management using recent conversation turns.
-- Saving user's interests.
+- Interest saving with confirmation by default.
 
 **Planned:**
 
@@ -41,13 +41,16 @@ The project is being developed incrementally, with each milestone introducing ne
 - [x] Create a separate user profile.
 - [x] Implement recent conversation context selection.
 - [x] Add a tool for remembering user-approved interests.
-- [ ] Improve context management and error handling.
 
 ### Phase 3 — Project Architecture and MCP
+
+- [x] Separate the CLI, AI calls, configuration, storage, and tools into modules.
+- [x] Add unit tests for sunflower seed feeding and tarot card draws.
+
 ### Phase 4 — Web Alpha
 ### Phase 5 — Android Beta
 
-*The roadmap is a subject to change as the project develops.*
+*The roadmap may change as the project develops.*
 
 ## 🛠️ Technology Stack
 
@@ -57,6 +60,18 @@ The project is being developed incrementally, with each milestone introducing ne
 - OpenAI Responses API
 - JSON-based local storage
 - OpenAI function calling
+- pytest for unit tests
+
+## Project Structure
+
+| File | Role |
+| --- | --- |
+| `main.py` | Runs the command-line app and handles startup and the conversation loop. |
+| `ai.py` | Calls the OpenAI Responses API and handles tool results. |
+| `config.py` | Defines the model, assistant instructions, and tool-round limit. |
+| `storage.py` | Loads and saves local JSON data and selects recent conversation turns. |
+| `tools.py` | Defines and runs the feeding, tarot, and interest-saving tools. |
+| `tests/test_tools.py` | Tests feeding responses and checks that tarot draws return a known card. |
 
 ## 🚀 Getting Started
 
@@ -124,6 +139,13 @@ On the first launch, Golubika will ask for your name and create a local user pro
 
 Type `exit` to close Golubika.
 
+## Running Tests
+
+From the project directory with the virtual environment active, install pytest and run the test suite.
+
+python -m pip install pytest
+python -m pytest -v
+
 ## 🔒 Privacy and Local Data
 
 The current prototype stores conversation history and basic user profile information locally:
@@ -132,5 +154,9 @@ The current prototype stores conversation history and basic user profile informa
 - `profile.json` — persistent user profile.
 
 These files are excluded from version control through `.gitignore`.
+
+When Golubika proposes saving an interest, she asks for confirmation by default. Type `yes` to add it to your profile. To allow saving without a confirmation prompt, set `profile_settings.auto_remember_interests` to `true` in `profile.json`. This setting controls interest saves. The app saves conversation history separately.
+
+Golubika sends recent conversation turns and the user profile to the OpenAI API to generate replies.
 
 *May the seeds be with you! Coo-coo! 🕊️*
