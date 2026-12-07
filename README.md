@@ -13,6 +13,7 @@ Slowly evolving into a mobile application.
 - Conversation history saved locally in JSON.
 - Persistent user profiles.
 - Basic context-window management using recent conversation turns.
+- Saving user's interests.
 
 **Planned:**
 
@@ -41,13 +42,12 @@ The project is being developed incrementally, with each milestone introducing ne
 - [x] Implement recent conversation context selection.
 - [x] Add a tool for remembering user-approved interests.
 - [ ] Improve context management and error handling.
-- [ ] Add automated tests.
 
 ### Phase 3 — Project Architecture and MCP
 ### Phase 4 — Web Alpha
 ### Phase 5 — Android Beta
 
-*The roadmap is subject to change as the project develops.*
+*The roadmap is a subject to change as the project develops.*
 
 ## 🛠️ Technology Stack
 
