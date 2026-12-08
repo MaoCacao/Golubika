@@ -45,7 +45,7 @@ The project is being developed incrementally, with each milestone introducing ne
 ### Phase 3 — Project Architecture and MCP
 
 - [x] Separate the CLI, AI calls, configuration, storage, and tools into modules.
-- [x] Add unit tests for sunflower seed feeding and tarot card draws.
+- [x] Add unit tests.
 
 ### Phase 4 — Web Alpha
 ### Phase 5 — Android Beta
