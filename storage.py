@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+import os
+import tempfile
 
 DATA_DIR = Path(__file__).resolve().parent
 MEMORY_PATH = DATA_DIR / "memory.json"
@@ -20,8 +22,7 @@ def load_memory() -> list:
 
 # Saving conversation history
 def save_memory(messages: list) -> None:
-    with MEMORY_PATH.open("w", encoding="utf-8") as file:
-        json.dump(messages, file, indent=2, ensure_ascii=False)
+    save_json_atomic(MEMORY_PATH, messages)
 
 # Loading user profile
 def load_profile() -> dict:
@@ -38,8 +39,7 @@ def load_profile() -> dict:
 
 # Saving user profile
 def save_profile(profile: dict) -> None:
-    with PROFILE_PATH.open("w", encoding="utf-8") as file:
-        json.dump(profile, file, indent=2, ensure_ascii=False)
+    save_json_atomic(PROFILE_PATH, profile)
 
 # Find positions of user messages in the conversation history
 def find_turn_starts(messages: list) -> list[int]:
@@ -57,3 +57,33 @@ def get_recent_history(messages: list, turns: int = 5) -> list:
         return messages.copy()
     start_index = turn_starts[-turns]
     return messages[start_index:]
+
+def save_json_atomic(path: Path, data) -> None:
+    temporary_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False
+        ) as file:
+            temporary_path = Path(file.name)
+
+            json.dump(
+                data,
+                file,
+                indent=2,
+                ensure_ascii=False
+            )
+
+            file.flush()
+            os.fsync(file.fileno())
+
+        os.replace(temporary_path, path)
+
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)

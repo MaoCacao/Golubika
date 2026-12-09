@@ -4,11 +4,8 @@ from tools import execute_tool, remember_interest
 
 
 def test_remember_interest(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        storage,
-        "PROFILE_PATH",
-        tmp_path / "profile.json"
-    )
+    profile_path = tmp_path / "profile.json"
+    monkeypatch.setattr(storage, "PROFILE_PATH", profile_path)
     profile = {
         "name": "Lisa",
         "interests": [],
@@ -19,15 +16,11 @@ def test_remember_interest(tmp_path, monkeypatch):
 
     assert result == "Remembered: photography"
     assert profile["interests"] == ["photography"]
-    saved_profile = storage.load_profile()
-    assert saved_profile["interests"] == ["photography"]
+    assert not profile_path.exists()
 
 def test_remember_duplicated_interests(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        storage,
-        "PROFILE_PATH",
-        tmp_path / "profile.json"
-    )
+    profile_path = tmp_path / "profile.json"
+    monkeypatch.setattr(storage, "PROFILE_PATH", profile_path)
     profile = {
         "name": "Lisa",
         "interests": [],
@@ -38,9 +31,9 @@ def test_remember_duplicated_interests(tmp_path, monkeypatch):
     assert result == "Remembered: drawing"
     result = remember_interest(profile, "DRAWING")
 
+    assert result == "Already remembered: DRAWING"
     assert profile["interests"] == ["drawing"]
-    saved_profile = storage.load_profile()
-    assert saved_profile["interests"] == ["drawing"]
+    assert not profile_path.exists()
 
 def test_remember_empty_interest(tmp_path, monkeypatch):
     profile_path = tmp_path / "profile.json"
@@ -99,4 +92,4 @@ def test_auto_memory_enabled_unexpected_input(tmp_path, monkeypatch):
 
     assert result == "Remembered: painting"
     assert profile["interests"] == ["painting"]
-    assert storage.load_profile()["interests"] == ["painting"]
+    assert not profile_path.exists()

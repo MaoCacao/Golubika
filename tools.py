@@ -111,17 +111,19 @@ def feed_golubika(seeds: int) -> str:
 
 def remember_interest(profile: dict, interest: str) -> str:
     interest = interest.strip()
+
     if not interest:
         return "Cannot remember an empty interest."
-    interests = profile.get("interests", [])
 
-    already_saved = any(item.casefold() == interest.casefold() for item in interests)
+    interests = profile.get("interests", [])
+    already_saved = any(
+        item.casefold() == interest.casefold()
+        for item in interests
+    )
     if already_saved:
         return f"Already remembered: {interest}"
-    updated_interests = [*interests, interest]
-
-    save_profile({**profile, "interests": updated_interests})
-    profile["interests"] = updated_interests
+    
+    profile["interests"] = [*interests, interest]
     return f"Remembered: {interest}"
 
 # A function that executes the tool called by the AI agent Golubika

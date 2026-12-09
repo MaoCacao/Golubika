@@ -1,8 +1,9 @@
-import json
+
+from copy import deepcopy
+
 from openai import OpenAI
 
 from ai import ask_golubika
-
 from storage import (
     load_memory,
     save_memory,
@@ -11,7 +12,7 @@ from storage import (
     get_recent_history,
 )
 
-from tools import TOOLS, execute_tool
+from settings import set_auto_memory, get_memory_status
 
 # Application entry point
 def main():
@@ -33,7 +34,9 @@ def main():
             "name": name,
             "interests": [],
             "preferences": {},
-            "profile_settings": {"auto_remember_interests": False},
+            "profile_settings": {
+                "auto_remember_interests": False
+            },
         }
 
         save_profile(profile)
@@ -60,26 +63,55 @@ def main():
         if not message:
             continue
 
+        # Application commands (no AI request) 
+        if message in ("/memory on", "/memory off"):
+            enabled = message == "/memory on"
+            try:
+                profile = set_auto_memory(profile, enabled)
+                print(get_memory_status(profile))
+            except OSError as error:
+                print(f"Could not save memory setting: {error}")
+            continue
+
+        if message == "/memory off":
+            print(set_auto_memory(profile, False))
+            continue
+
+        if message == "/memory status":
+            print(get_memory_status(profile))
+            continue
+
         # Get only the last 5 conversation turns
         conversation = get_recent_history(messages, turns=5)
-
-        # Remember where the new turn starts
         old_length = len(conversation)
 
-        conversation.append({"role": "user", "content": message})
+        conversation.append({
+            "role": "user",
+            "content": message
+        })
 
         try:
-            # Send recent history and profile to the AI
-            answer = ask_golubika(client, conversation, profile)
+            # Work on an isolated copy of the profile
+            working_profile = deepcopy(profile)
 
-            # Extract only the new conversation turn
+            # One AI request cycle per user message
+            answer = ask_golubika(
+                client,
+                conversation,
+                working_profile
+            )
+
+            # Prepare the completed conversation
             new_messages = conversation[old_length:]
+            updated_messages = [*messages, *new_messages]
 
-            # Add new messages to the FULL history
-            messages.extend(new_messages)
+            # Persist the completed turn
+            save_memory(updated_messages)
+            save_profile(working_profile)
 
-            # Save complete history
-            save_memory(messages)
+            # Update active state only after successful writes
+            messages = updated_messages
+            profile = working_profile
 
             print(f"Golubika: {answer}")
 
