@@ -13,7 +13,7 @@ Slowly evolving into a mobile application.
 - Conversation history saved locally in JSON.
 - Persistent user profiles.
 - Basic context-window management using recent conversation turns.
-- Interest saving with confirmation by default.
+- Interest saving with confirmation by default and CLI controls for automatic memory.
 
 **Planned:**
 
@@ -69,6 +69,7 @@ The project is being developed incrementally, with each milestone introducing ne
 | `main.py` | Runs the command-line app and handles startup and the conversation loop. |
 | `ai.py` | Calls the OpenAI Responses API and handles tool results. |
 | `config.py` | Defines the model, assistant instructions, and tool-round limit. |
+| `settings.py` | Reads and updates the automatic memory setting. |
 | `storage.py` | Loads and saves local JSON data and selects recent conversation turns. |
 | `tools.py` | Defines and runs the feeding, tarot, and interest-saving tools. |
 | `tests/test_tools.py` | Tests feeding responses and checks that tarot draws return a known card. |
@@ -137,7 +138,12 @@ python main.py
 
 On the first launch, Golubika will ask for your name and create a local user profile. After that, you can chat with her, offer sunflower seeds, or request a tarot reading.
 
-Type `exit` to close Golubika.
+| Command | What it does |
+| --- | --- |
+| `/memory status` | Shows whether automatic interest saving is on or off. |
+| `/memory on` | Lets Golubika save new interests without asking for confirmation. |
+| `/memory off` | Makes Golubika ask before saving a new interest. This is the default. |
+| `exit` | Closes Golubika. |
 
 ## Running Tests
 
@@ -155,7 +161,7 @@ The current prototype stores conversation history and basic user profile informa
 
 These files are excluded from version control through `.gitignore`.
 
-When Golubika proposes saving an interest, she asks for confirmation by default. Type `yes` to add it to your profile. To allow saving without a confirmation prompt, set `profile_settings.auto_remember_interests` to `true` in `profile.json`. This setting controls interest saves. The app saves conversation history separately.
+When Golubika asks whether to remember an interest, type `yes` to approve it. New interests are written to `profile.json` after Golubika finishes generating a reply for that turn. The `/memory on` and `/memory off` commands save your preference immediately. Conversation history is saved separately, regardless of the automatic memory setting.
 
 Golubika sends recent conversation turns and the user profile to the OpenAI API to generate replies.
 
