@@ -172,8 +172,21 @@ The web preview runs without an OpenAI API key. Use the CLI to chat with Golubik
 
 From the project directory with the virtual environment active, install pytest and run the test suite.
 
+```bash
 python -m pip install pytest
 python -m pytest -v
+```
+
+## Claude Code skills
+
+Open the project root in Claude Code and enter one of these commands in the Claude Code chat. Both skills run only when you invoke them.
+
+| Command | What it does |
+| --- | --- |
+| [`/golubika-review`](.claude/skills/golubika-review/SKILL.md) | Reviews staged, unstaged, and relevant untracked changes. Reports bugs, privacy risks, and missing tests by severity, with file locations and suggested fixes. |
+| [`/golubika-test`](.claude/skills/golubika-test/SKILL.md) | Runs `python -m pytest -v`, summarizes results, and explains whether failures point to application bugs or outdated tests. |
+
+Both skills leave code unchanged unless you explicitly request edits.
 
 ## 🔒 Privacy and Local Data
 
