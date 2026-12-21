@@ -14,7 +14,7 @@ Slowly evolving into a mobile application.
 - Persistent user profiles.
 - Basic context-window management using recent conversation turns.
 - Interest saving with confirmation by default and CLI controls for automatic memory.
-- A web preview with a welcome page and a health endpoint.
+- A FastAPI chat endpoint that sends messages to Golubika.
 
 **Planned:**
 
@@ -50,8 +50,8 @@ The project is being developed incrementally, with each milestone introducing ne
 
 ### Phase 4 — Web Alpha
 
-- [x] Add a FastAPI welcome page and health endpoint.
-- [ ] Connect browser chat to Golubika.
+- [x] Add a FastAPI chat endpoint.
+- [ ] Build a browser interface for chat.
 
 ### Phase 5 — Android Beta
 
@@ -65,7 +65,7 @@ The project is being developed incrementally, with each milestone introducing ne
 - OpenAI Responses API
 - JSON-based local storage
 - OpenAI function calling
-- FastAPI and Uvicorn for the web preview
+- FastAPI and Uvicorn for the web API
 - pytest for unit tests
 
 ## Project Structure
@@ -73,7 +73,7 @@ The project is being developed incrementally, with each milestone introducing ne
 | File | Role |
 | --- | --- |
 | `main.py` | Runs the command-line app and handles startup and the conversation loop. |
-| `web.py` | Serves the web preview and its health endpoint. |
+| `web.py` | Provides the FastAPI chat endpoint. |
 | `ai.py` | Calls the OpenAI Responses API and handles tool results. |
 | `config.py` | Defines the model, assistant instructions, and tool-round limit. |
 | `settings.py` | Reads and updates the automatic memory setting. |
@@ -89,7 +89,7 @@ You will need:
 
 - Python 3.13 or a compatible version
 - Git
-- An OpenAI API key with API billing enabled for CLI chat
+- An OpenAI API key with API billing enabled for CLI chat and the web API
 
 **Note:** OpenAI API usage is billed separately from ChatGPT subscriptions.
 
@@ -121,7 +121,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure your OpenAI API key for CLI chat.
+### 4. Configure your OpenAI API key for CLI chat and the web API.
 
 Create an API key at [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys).
 
@@ -152,21 +152,30 @@ On the first launch, Golubika will ask for your name and create a local user pro
 | `/memory off` | Makes Golubika ask before saving a new interest. This is the default. |
 | `exit` | Closes Golubika. |
 
-## Run the web preview
+## Run the web API
 
-From the project directory with the virtual environment active, install the web dependencies and start Uvicorn.
+From the project directory with the virtual environment active, install the web dependencies and start Uvicorn. Set the `OPENAI_API_KEY` environment variable as described above before starting the server.
 
 ```bash
 python -m pip install fastapi uvicorn
 python -m uvicorn web:app --reload
 ```
 
-| URL | What it shows |
-| --- | --- |
-| [http://127.0.0.1:8000/](http://127.0.0.1:8000/) | Golubika’s welcome page. |
-| [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health) | Health response with `{"status":"ok","pigeon":"awake"}`. |
+Send a message to the chat endpoint:
 
-The web preview runs without an OpenAI API key. Use the CLI to chat with Golubika.
+```bash
+curl -X POST http://127.0.0.1:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Hello, Golubika!"}'
+```
+
+The endpoint returns a JSON response in this shape:
+
+```json
+{"reply":"Golubika's reply"}
+```
+
+The web API uses a guest profile and does not persist conversation history or profile changes.
 
 ## Running Tests
 

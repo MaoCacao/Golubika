@@ -1,27 +1,41 @@
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
+
+from openai import OpenAI
+from ai import ask_golubika
 
 app = FastAPI(title="Golubika")
 
+client = OpenAI()
 
-@app.get("/", response_class=HTMLResponse)
-def home():
-    return """
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>Golubika</title>
-    </head>
-    <body>
-        <h1>🕊️ Golubika</h1>
-        <p>Coo! Welcome to my little nest!</p>
-        <p>Your pigeon oracle is waking up...</p>
-    </body>
-    </html>
-    """
+class ChatRequest(BaseModel):
+    message: str
 
+class ChatResponse(BaseModel):
+    reply: str
 
-@app.get("/api/health")
-def health():
-    return {"status": "ok", "pigeon": "awake"}
+@app.post("/api/chat", response_model=ChatResponse)
+def chat(request: ChatRequest):
+    profile = {
+        "name": "Guest",
+        "interests": [],
+        "preferences": {},
+        "profile_settings": {
+            "auto_remember_interests": False
+        }
+    }
+
+    messages = [
+        {
+            "role": "user",
+            "content": request.message
+        }
+    ]
+
+    reply = ask_golubika(
+        client,
+        messages,
+        profile
+    )
+
+    return ChatResponse(reply=reply)
