@@ -1,27 +1,18 @@
 # 🕊️ Golubika — The Pigeon Oracle
 
-Golubika is an AI-powered virtual pigeon companion built with Python and the OpenAI API. Loves sunflower seeds, offers playful advice, draws tarot cards, and remembers her human friends.
+Golubika is a playful AI pigeon oracle. Chat with her in your browser or terminal, offer her sunflower seeds, or ask her to draw a tarot card.
 
-Slowly evolving into a mobile application.
+[Getting started](#getting-started) · [Browser chat](#browser-chat) · [Terminal chat](#terminal-chat) · [Running tests](#running-tests)
 
-## ✨ Features
+## How memory works
 
-**Currently implemented:**
+| Feature | Browser | Terminal |
+| --- | --- | --- |
+| Conversation history | Refreshing restores messages from the current server session. | `memory.json` keeps conversations between runs. |
+| Tarot readings | Golubika keeps the last card in the session until a new draw or **New Chat**. | Golubika can refer to cards in recent messages. |
+| Interests | Guest mode with interest saving disabled. | `profile.json` stores approved interests and memory preferences. |
 
-- Talking to Golubika.
-- Function calling for feeding Golubika and drawing tarot cards.
-- Conversation history saved locally in JSON.
-- Persistent user profiles.
-- Basic context-window management using recent conversation turns.
-- Interest saving with confirmation by default and CLI controls for automatic memory.
-- A FastAPI chat endpoint that sends messages to Golubika.
-
-**Planned:**
-
-- Long-term memory management.
-- Graphical interface.
-- A browser-based application.
-- Android application.
+Both modes send up to five previous conversation turns with each new message. The browser also sends the last drawn card as context, so you can ask about it after the reading leaves that window.
 
 ## 🗺️ Development Roadmap
 
@@ -43,7 +34,7 @@ The project is being developed incrementally, with each milestone introducing ne
 - [x] Implement recent conversation context selection.
 - [x] Add a tool for remembering user-approved interests.
 
-### Phase 3 — Project Architecture and MCP
+### Phase 3 — Project Architecture
 
 - [x] Separate the CLI, AI calls, configuration, storage, and tools into modules.
 - [x] Add unit tests.
@@ -51,7 +42,11 @@ The project is being developed incrementally, with each milestone introducing ne
 ### Phase 4 — Web Alpha
 
 - [x] Add a FastAPI chat endpoint.
-- [ ] Build a browser interface for chat.
+- [x] Build a browser interface for chat.
+- [x] Restore messages after a page refresh.
+- [x] Remember the last tarot card in each browser session.
+- [x] Reset the conversation and discard pending replies with **New Chat**.
+- [x] Test session isolation, history, and resets.
 
 ### Phase 5 — Android Beta
 
@@ -73,15 +68,17 @@ The project is being developed incrementally, with each milestone introducing ne
 | File | Role |
 | --- | --- |
 | `main.py` | Runs the command-line app and handles startup and the conversation loop. |
-| `web.py` | Provides the FastAPI chat endpoint. |
+| `web.py` | Serves the browser app and the chat, history, and reset endpoints. |
+| `sessions.py` | Creates and resets in-memory web sessions. |
+| `static/index.html` | Renders the chat and handles message submission, history loading, and resets. |
 | `ai.py` | Calls the OpenAI Responses API and handles tool results. |
 | `config.py` | Defines the model, assistant instructions, and tool-round limit. |
 | `settings.py` | Reads and updates the automatic memory setting. |
 | `storage.py` | Loads and saves local JSON data and selects recent conversation turns. |
 | `tools.py` | Defines and runs the feeding, tarot, and interest-saving tools. |
-| `tests/test_tools.py` | Tests feeding responses and checks that tarot draws return a known card. |
+| `tests/` | Covers AI calls, tools, storage, settings, web endpoints, and sessions. |
 
-## 🚀 Getting Started
+## Getting started
 
 ### Prerequisites
 
@@ -137,7 +134,31 @@ $env:OPENAI_API_KEY = "your_api_key_here"
 export OPENAI_API_KEY="your_api_key_here"
 ```
 
-### 5. Run Golubika in the terminal.
+## Browser chat
+
+With the virtual environment active and the API key set, start the development server.
+
+```bash
+python -m uvicorn web:app --reload
+```
+
+Open [Golubika](http://127.0.0.1:8000/) and try “Draw a tarot card for me.” Refresh the page, then ask “What did my card mean?”
+
+**New Chat** clears the messages and last card for the current session. Tabs sharing the same session cookie share the conversation. Refresh another tab to see the latest messages.
+
+Web sessions live in one server process. Restarting the server or triggering a code reload clears them. Run a single worker while using this in-memory store.
+
+### Chat API
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| `POST` | `/api/chat` | Accepts `{"message":"Hello!"}` and returns `{"reply":"…"}`. |
+| `GET` | `/api/chat/history` | Returns `{"messages":[...]}` with each message’s `role` and `content`. Internal tool calls are omitted. |
+| `POST` | `/api/chat/reset` | Clears the current conversation and returns `{"status":"reset"}`. |
+
+For interactive requests, open [FastAPI Docs](http://127.0.0.1:8000/docs). Other API clients should retain the `golubika_session` cookie between requests. A blank message returns HTTP 400. If a reset interrupts a pending reply, the chat endpoint returns HTTP 409.
+
+## Terminal chat
 
 ```bash
 python main.py
@@ -152,37 +173,12 @@ On the first launch, Golubika will ask for your name and create a local user pro
 | `/memory off` | Makes Golubika ask before saving a new interest. This is the default. |
 | `exit` | Closes Golubika. |
 
-## Run the web API
+## Running tests
 
-From the project directory with the virtual environment active, install the web dependencies and start Uvicorn. Set the `OPENAI_API_KEY` environment variable as described above before starting the server.
-
-```bash
-python -m pip install fastapi uvicorn
-python -m uvicorn web:app --reload
-```
-
-Send a message to the chat endpoint:
+Install the development dependencies in the active virtual environment. These include the runtime packages. The tests mock OpenAI calls and run without a real API key.
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message":"Hello, Golubika!"}'
-```
-
-The endpoint returns a JSON response in this shape:
-
-```json
-{"reply":"Golubika's reply"}
-```
-
-The web API uses a guest profile and does not persist conversation history or profile changes.
-
-## Running Tests
-
-From the project directory with the virtual environment active, install pytest and run the test suite.
-
-```bash
-python -m pip install pytest
+python -m pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
@@ -199,7 +195,7 @@ Both skills leave code unchanged unless you explicitly request edits.
 
 ## 🔒 Privacy and Local Data
 
-The current prototype stores conversation history and basic user profile information locally:
+The terminal app stores two files in the project directory.
 
 - `memory.json` — conversation history.
 - `profile.json` — persistent user profile.
@@ -208,6 +204,8 @@ These files are excluded from version control through `.gitignore`.
 
 When Golubika asks whether to remember an interest, type `yes` to approve it. New interests are written to `profile.json` after Golubika finishes generating a reply for that turn. The `/memory on` and `/memory off` commands save your preference immediately. Conversation history is saved separately, regardless of the automatic memory setting.
 
-Golubika sends recent conversation turns and the user profile to the OpenAI API to generate replies.
+The browser app keeps its history separate from these files. The browser stores a session ID in an HTTP-only cookie. Clearing that cookie disconnects the browser from the session. Use **New Chat** before clearing cookies to reset the conversation on the server.
+
+To generate replies, Golubika sends your message, recent conversation turns, profile context, and any relevant tool results to the OpenAI API. Web requests use a guest profile and include the last drawn card when available.
 
 *May the seeds be with you! Coo-coo! 🕊️*
