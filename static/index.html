@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Golubika — The Pigeon Oracle</title>
+
+    <style>
+        :root {
+            --purple: #6750a4;
+            --background: #f3efff;
+            --pigeon-bubble: #eee8ff;
+            --user-bubble: #e2f4ff;
+            --text: #292438;
+            --muted: #817a91;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100dvh;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        .chat {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 580px;
+            height: min(760px, calc(100dvh - 32px));
+            min-height: 0;
+            overflow: hidden;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 12px 35px #49367218;
+        }
+
+        /* Header */
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px;
+            border-bottom: 1px solid #eeeaf5;
+        }
+
+        .avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--pigeon-bubble);
+            font-size: 28px;
+        }
+
+        .header-title {
+            flex: 1;
+            min-width: 0;
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            color: var(--purple);
+            font-size: 22px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        #new-chat {
+            flex-shrink: 0;
+            padding: 10px 12px;
+            background: var(--pigeon-bubble);
+            color: var(--purple);
+            white-space: nowrap;
+        }
+
+        /* Messages */
+
+        #messages {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 22px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scrollbar-width: thin;
+            scrollbar-color: #cec3e8 transparent;
+        }
+
+        .message {
+            align-self: flex-start;
+            width: fit-content;
+            max-width: 82%;
+            padding: 13px 16px;
+            border-radius: 17px 17px 17px 4px;
+            background: var(--pigeon-bubble);
+            line-height: 1.5;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--user-bubble);
+            border-radius: 17px 17px 4px 17px;
+        }
+
+        .message.error {
+            background: #fff0ef;
+            color: #a13636;
+        }
+
+        /* Input */
+
+        .chat-footer {
+            padding: 16px 18px;
+            border-top: 1px solid #eeeaf5;
+        }
+
+        #chat-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #message-input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 15px;
+            border: 1px solid #e0d9eb;
+            border-radius: 12px;
+            outline: none;
+            font: inherit;
+            font-size: 14px;
+        }
+
+        #message-input:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px #6750a41a;
+        }
+
+        button {
+            border: none;
+            border-radius: 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.85;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        #send-button {
+            flex-shrink: 0;
+            padding: 13px 18px;
+            background: var(--purple);
+            color: white;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0;
+            }
+
+            .chat {
+                max-width: none;
+                height: 100dvh;
+                border-radius: 0;
+            }
+
+            .chat-header {
+                padding: 15px;
+            }
+
+            .avatar {
+                width: 44px;
+                height: 44px;
+                font-size: 24px;
+            }
+
+            h1 {
+                font-size: 19px;
+            }
+
+            #messages {
+                padding: 16px 12px;
+            }
+
+            .chat-footer {
+                padding: 12px;
+            }
+
+            .message {
+                max-width: 88%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="chat">
+
+        <header class="chat-header">
+            <div class="avatar" aria-hidden="true">🕊️</div>
+
+            <div class="header-title">
+                <h1>Golubika</h1>
+                <p class="subtitle">
+                    Your little pigeon oracle ✨
+                </p>
+            </div>
+
+            <button id="new-chat" type="button">
+                + New Chat
+            </button>
+        </header>
+
+        <div id="messages" role="log" aria-live="polite">
+            <div class="message">
+                Coo! Welcome to my little nest!
+                Have you brought any sunflower seeds? 🌻
+            </div>
+        </div>
+
+        <footer class="chat-footer">
+            <form id="chat-form">
+                <input
+                    id="message-input"
+                    type="text"
+                    placeholder="Ask Golubika..."
+                    aria-label="Your message"
+                    autocomplete="off"
+                    required
+                >
+
+                <button id="send-button" type="submit">
+                    Send
+                </button>
+            </form>
+        </footer>
+
+    </main>
+
+    <script>
+        const form = document.getElementById("chat-form");
+        const input = document.getElementById("message-input");
+        const messages = document.getElementById("messages");
+        const sendButton = document.getElementById("send-button");
+        const newChatButton = document.getElementById("new-chat");
+
+        let isLoading = false;
+
+        function addMessage(text, type = "pigeon") {
+            const bubble = document.createElement("div");
+
+            bubble.className = "message";
+
+            if (type === "user") {
+                bubble.classList.add("user");
+            } else if (type === "error") {
+                bubble.classList.add("error");
+            }
+
+            bubble.textContent = text;
+
+            messages.appendChild(bubble);
+            messages.scrollTop = messages.scrollHeight;
+
+            return bubble;
+        }
+
+        function setLoading(loading) {
+            isLoading = loading;
+
+            sendButton.disabled = loading;
+            newChatButton.disabled = loading;
+            input.disabled = loading;
+        }
+
+        async function restoreHistory() {
+            setLoading(true);
+            try {
+                const response = await fetch("/api/chat/history", {cache: "no-store"});
+                if (!response.ok) throw new Error("History unavailable");
+
+                const data = await response.json();
+                if (data.messages.length) {
+                    messages.replaceChildren();
+                    for (const item of data.messages) {
+                        addMessage(item.content, item.role);
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+                addMessage("Could not load chat history. Reload to try again.", "error");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        restoreHistory();
+
+        // Send a message to Golubika
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            if (isLoading) return;
+
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            addMessage(message, "user");
+            input.value = "";
+
+            setLoading(true);
+
+            try {
+                const response = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                });
+
+                if (response.status === 409) {
+                    messages.replaceChildren();
+                    addMessage("Coo! A brand new adventure! 🌻");
+                    await restoreHistory();
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Chat request failed: ${response.status}`
+                    );
+                }
+
+                const data = await response.json();
+
+                addMessage(data.reply);
+
+            } catch (error) {
+                console.error(error);
+
+                addMessage(
+                    "Coo... Something went wrong! 🪶",
+                    "error"
+                );
+
+            } finally {
+                setLoading(false);
+                input.focus();
+            }
+        });
+
+        // Start a new conversation
+        newChatButton.addEventListener("click", async () => {
+            if (isLoading) return;
+
+            setLoading(true);
+
+            try {
+                const response = await fetch("/api/chat/reset", {
+                    method: "POST"
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Reset failed: ${response.status}`
+                    );
+                }
+
+                messages.replaceChildren();
+
+                addMessage(
+                    "Coo! A brand new adventure! 🌻"
+                );
+
+            } catch (error) {
+                console.error(error);
+                alert("Could not start a new chat.");
+
+            } finally {
+                setLoading(false);
+                input.focus();
+            }
+        });
+    </script>
+</body>
+</html>
