@@ -94,7 +94,7 @@ The main files are `web.py` (web API), `ai.py` (Golubika's AI), `tools.py` (her 
 
 ## 🌱 What's next?
 
-A cozy illustrated website, persistent memory, a personal nest, and many more pigeon-sized adventures!
+A cozy illustrated website, persistent memory.
 
 ---
 
